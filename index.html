@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Auction | Player Registration</title>
+  <meta name="description" content="Register for the cricket auction and complete your ₹500 entry payment." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="site-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">🏏</span><span>CRICKET AUCTION<span class="gold">.</span></span></div>
+      <div class="season-tag">PLAYER REGISTRATION · 2026</div>
+    </header>
+
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">THE SEASON STARTS HERE</p>
+        <h1>PLAY FOR<br /><span>THE PICK.</span></h1>
+        <p class="intro">Put your name in the auction. Complete your player profile, pay your entry fee, and be ready when your name is called.</p>
+        <div class="stats">
+          <div class="stat"><strong>₹500</strong><small>Registration fee</small></div>
+          <div class="stat"><strong>OPEN</strong><small>Registrations</small></div>
+          <div class="stat"><strong>1 ID</strong><small>Per player</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><span>01</span><b>Register</b><small>Fill your player profile</small></div>
+          <div class="step"><span>02</span><b>Pay</b><small>Scan QR or open UPI</small></div>
+          <div class="step"><span>03</span><b>Submit</b><small>Add payment reference</small></div>
+        </div>
+      </div>
+
+      <aside class="payment-card">
+        <p class="eyebrow">SECURE YOUR ENTRY</p>
+        <div class="fee">₹500 <span>one-time</span></div>
+        <div class="qr-frame"><img src="payment_qr.png" alt="UPI QR for 500 rupee registration" /></div>
+        <p class="pay-help">Scan with any UPI app and pay ₹500. Then enter your transaction reference in the form.</p>
+        <div class="upi-id" id="upiText">rajgormeet751@okicici</div>
+        <button class="btn btn-outline full" id="copyUpi">Copy UPI ID</button>
+        <a class="btn btn-gold full pay-link" href="upi://pay?pa=rajgormeet751%40okicici&pn=Cricket%20Auction&am=500&cu=INR&tn=Cricket%20Auction%20Registration">Open UPI App ↗</a>
+      </aside>
+    </section>
+
+
+    <section class="registration-card">
+      <div class="section-title"><div><h2>Player registration</h2><p>Fill in your details carefully. Payment is verified by the organizers.</p></div><span class="required-note">* REQUIRED</span></div>
+      <form id="registrationForm">
+        <div class="form-grid">
+          <label>Full name *<input name="playerName" required placeholder="Your full name" /></label>
+          <label>Mobile number *<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" /></label>
+          <label>Email (optional)<input name="email" type="email" placeholder="you@example.com" /></label>
+          <label>City / Area *<input name="city" required placeholder="Your city or area" /></label>
+          <label>Age *<input name="age" type="number" min="12" max="70" required placeholder="Age" /></label>
+          <label>Playing role *<select name="role" required><option value="">Choose role</option><option>Batter</option><option>Bowler</option><option>All-rounder</option><option>Wicketkeeper</option></select></label>
+          <label>Batting style *<select name="battingStyle" required><option value="">Choose style</option><option>Right-hand</option><option>Left-hand</option><option>Not applicable</option></select></label>
+          <label>Bowling style *<select name="bowlingStyle" required><option value="">Choose style</option><option>Right-arm fast</option><option>Left-arm fast</option><option>Right-arm medium</option><option>Left-arm medium</option><option>Right-arm spin</option><option>Left-arm spin</option><option>Do not bowl</option></select></label>
+          <label class="wide">UPI transaction ID / reference *<input name="transactionId" required placeholder="Enter the payment reference after paying" /><small>Your payment remains marked Unverified until the organizer confirms it.</small></label>
+          <label class="consent wide"><input type="checkbox" required /><span>I confirm my details are correct and understand registration does not guarantee auction selection. Refund eligibility is subject to tournament rules.</span></label>
+          <div class="wide"><button class="btn btn-gold full" type="submit" id="submitBtn">Submit registration →</button></div>
+        </div>
+      </form>
+      <div class="status-message" id="statusMessage" role="status"></div>
+    </section>
+    <footer>UPI payment is direct. Payment and registration are subject to organizer verification. Do not enter false transaction references.</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
