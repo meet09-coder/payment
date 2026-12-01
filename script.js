@@ -1,5 +1,5 @@
 // Add your deployed Google Apps Script URL (ending in /exec) before enabling live submissions.
-const CONFIG = { APPS_SCRIPT_URL: "" };
+const CONFIG = { APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby98XB7BNGp1LVPs4d7Zd419gCOF_ZZq2t0gFrVO1TBo1186j-e-FzmbUJPuWed2FQJbg/exec" };
 const form = document.getElementById("registrationForm");
 const statusBox = document.getElementById("statusMessage");
 const submitBtn = document.getElementById("submitBtn");
