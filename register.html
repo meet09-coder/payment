@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d14">
+  <title>Player Registration | Boundary XI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="register">
+  <main class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">🏏</span><span class="brand-name">BOUNDARY<span>XI</span><small>THE PLAYER AUCTION</small></span></a>
+      <div class="season-tag">STEP 01 <b>·</b> PLAYER PROFILE</div>
+    </header>
+    <nav class="page-progress" aria-label="Registration progress">
+      <a class="current" href="register.html"><i>01</i><span>Profile</span></a><b></b><span class="future"><i>02</i> Payment</span><b></b><span class="future"><i>03</i> Complete</span>
+    </nav>
+    <section class="page-heading">
+      <div><p class="eyebrow"><span></span> STEP 01 / PLAYER PROFILE</p><h1>LET'S KNOW<br><em>YOUR GAME.</em></h1><p>Your details help the organizers understand your playing profile. Fields marked * are required.</p></div>
+      <div class="heading-badge">PLAYER<br><strong>PROFILE</strong><small>2026</small></div>
+    </section>
+    <form id="registrationForm" class="panel form-panel">
+      <div class="panel-heading"><div><i>01</i><h2>PERSONAL DETAILS</h2></div><small>* REQUIRED</small></div>
+      <div class="form-grid">
+        <label>Full name *<input name="playerName" required maxlength="80" autocomplete="name" placeholder="Enter your full name"></label>
+        <label>Mobile number *<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number"></label>
+        <label>Email address <small>(OPTIONAL)</small><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com"></label>
+        <label>City / Area *<input name="city" required maxlength="80" autocomplete="address-level2" placeholder="Your city or area"></label>
+        <label>Age *<input name="age" type="number" min="12" max="70" required placeholder="Your age"></label>
+        <label>Playing role *<select name="role" required><option value="">Select your role</option><option>Batter</option><option>Bowler</option><option>All-rounder</option><option>Wicketkeeper</option></select></label>
+      </div>
+      <div class="panel-heading panel-spaced"><div><i>02</i><h2>CRICKET PROFILE</h2></div></div>
+      <div class="form-grid">
+        <label>Batting style *<select name="battingStyle" required><option value="">Select batting style</option><option>Right-hand</option><option>Left-hand</option><option>Not applicable</option></select></label>
+        <label>Bowling style *<select name="bowlingStyle" required><option value="">Select bowling style</option><option>Right-arm fast</option><option>Left-arm fast</option><option>Right-arm medium</option><option>Left-arm medium</option><option>Right-arm spin</option><option>Left-arm spin</option><option>Do not bowl</option></select></label>
+      </div>
+      <div class="form-footer"><p>Make sure your mobile number is correct. Organizers may contact you about your registration.</p><button class="btn btn-gold btn-large" type="submit">Continue to payment <b>→</b></button></div>
+      <p id="formError" class="form-error" role="alert"></p>
+    </form>
+    <a class="back-link" href="index.html">← Back to home</a>
+    <footer class="site-footer"><span>BOUNDARY<span class="gold">XI</span> · PLAYER AUCTION 2026</span><span>PLAY FAIR. PLAY BOLD.</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

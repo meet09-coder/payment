@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d14">
+  <title>Entry Payment | Boundary XI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="payment">
+  <main class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">🏏</span><span class="brand-name">BOUNDARY<span>XI</span><small>THE PLAYER AUCTION</small></span></a>
+      <div class="season-tag">STEP 02 <b>·</b> ENTRY PAYMENT</div>
+    </header>
+    <nav class="page-progress" aria-label="Registration progress">
+      <a class="done" href="register.html"><i>✓</i><span>Profile</span></a><b class="filled"></b><span class="current"><i>02</i> Payment</span><b></b><span class="future"><i>03</i> Complete</span>
+    </nav>
+    <section class="page-heading">
+      <div><p class="eyebrow"><span></span> STEP 02 / ENTRY PAYMENT</p><h1>LOCK IN<br><em>YOUR ENTRY.</em></h1><p>Pay the registration fee, then enter your payment reference to submit your registration.</p></div>
+      <div class="heading-badge">ENTRY<br><strong>FEE</strong><small>₹500</small></div>
+    </section>
+
+    <div class="payment-layout">
+      <section class="panel payment-panel">
+        <div class="fee-top"><div><p class="section-kicker">ONE-TIME REGISTRATION</p><div class="big-fee">₹500</div></div><span class="fee-chip">PLAYER ENTRY</span></div>
+        <div class="qr-wrap"><img src="payment_qr.png" alt="UPI QR code for the 500 rupee registration fee"></div>
+        <p class="qr-instruction">SCAN &amp; PAY USING ANY UPI APP</p>
+        <div class="upi-copy"><div><small>PAY TO UPI ID</small><strong id="upiText">rajgormeet751@okicici</strong></div><button id="copyUpi" type="button">COPY</button></div>
+        <a class="btn btn-gold btn-large full" href="upi://pay?pa=rajgormeet751%40okicici&amp;pn=Cricket%20Auction&amp;am=500&amp;cu=INR&amp;tn=Cricket%20Auction%20Registration">Open UPI App <b>↗</b></a>
+        <p class="payment-note">After paying, return here and enter the UPI transaction ID / UTR from your payment app. Keep your payment reference safe.</p>
+      </section>
+      <aside class="panel payment-summary">
+        <p class="section-kicker">YOUR REGISTRATION</p><h2>PLAYER SUMMARY</h2>
+        <div class="summary-avatar">🏏</div><strong id="summaryName">Player name</strong><span id="summaryRole" class="summary-role">Playing role</span>
+        <div class="summary-line"><span>Mobile</span><b id="summaryPhone">—</b></div>
+        <div class="summary-line"><span>Registration fee</span><b>₹500</b></div>
+        <div class="summary-line"><span>Payment status</span><b class="pending-text">Pending verification</b></div>
+        <div class="summary-warning">Your registration is not confirmed as paid until the organizers verify the payment.</div>
+        <a class="text-button" href="register.html">← Edit player details</a>
+      </aside>
+    </div>
+
+    <form id="paymentForm" class="panel payment-proof">
+      <div class="panel-heading"><div><i>03</i><h2>PAYMENT DETAILS</h2></div><small>* REQUIRED</small></div>
+      <label class="utr-field">UPI transaction ID / UTR *<input name="transactionId" required maxlength="80" autocomplete="off" placeholder="Enter the transaction reference"><small>Find this in your UPI app’s payment details.</small></label>
+      <label class="consent"><input name="consent" type="checkbox" required><span>I confirm that I have paid ₹500 and that the details provided are accurate. I understand that payment and registration remain subject to organizer verification.</span></label>
+      <p id="paymentError" class="form-error" role="alert"></p>
+      <button class="btn btn-gold btn-large full" type="submit" id="submitBtn">Submit registration <b>→</b></button>
+    </form>
+    <a class="back-link" href="register.html">← Back to player profile</a>
+    <footer class="site-footer"><span>BOUNDARY<span class="gold">XI</span> · PLAYER AUCTION 2026</span><span>PLAY FAIR. PLAY BOLD.</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

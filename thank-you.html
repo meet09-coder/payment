@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d14">
+  <title>Registration Submitted | Boundary XI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="thanks">
+  <main class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">🏏</span><span class="brand-name">BOUNDARY<span>XI</span><small>THE PLAYER AUCTION</small></span></a>
+      <div class="season-tag">STEP 03 <b>·</b> COMPLETE</div>
+    </header>
+    <nav class="page-progress" aria-label="Registration progress">
+      <a class="done" href="register.html"><i>✓</i><span>Profile</span></a><b class="filled"></b><a class="done" href="payment.html"><i>✓</i><span>Payment</span></a><b class="filled"></b><span class="current"><i>03</i> Complete</span>
+    </nav>
+    <section class="thanks-screen">
+      <div class="success-emblem">✓</div>
+      <p class="eyebrow"><span></span> REGISTRATION SUBMITTED</p>
+      <h1>YOU'RE IN<br><em>THE GAME.</em></h1>
+      <p class="thanks-copy">Your registration request has been sent. The organizers will verify your payment before confirming your entry.</p>
+      <div class="receipt-card">
+        <div class="receipt-top"><span>REGISTRATION RECEIPT</span><span class="pending-pill">● PENDING VERIFICATION</span></div>
+        <h2 id="receiptName">Player name</h2>
+        <div class="receipt-grid">
+          <div><small>ENTRY FEE</small><b>₹500</b></div>
+          <div><small>TRANSACTION REF</small><b id="receiptUtr">—</b></div>
+          <div><small>PLAYER ROLE</small><b id="receiptRole">—</b></div>
+          <div><small>STATUS</small><b class="pending-text">Awaiting review</b></div>
+        </div>
+      </div>
+      <div class="thanks-reminder"><b>WHAT HAPPENS NEXT?</b><p>Keep your UPI transaction reference safe. Your entry will be confirmed after the organizers verify the payment. An auction selection is not guaranteed by registration.</p></div>
+      <a class="btn btn-gold btn-large" href="index.html">Back to home <b>↗</b></a>
+      <p id="receiptNote" class="receipt-note"></p>
+    </section>
+    <footer class="site-footer"><span>BOUNDARY<span class="gold">XI</span> · PLAYER AUCTION 2026</span><span>PLAY FAIR. PLAY BOLD.</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
