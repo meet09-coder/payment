@@ -1,76 +1,106 @@
-// Shared page logic for the separate Boundary XI pages.
 const CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby98XB7BNGp1LVPs4d7Zd419gCOF_ZZq2t0gFrVO1TBo1186j-e-FzmbUJPuWed2FQJbg/exec",
   UPI_ID: "rajgormeet751@okicici",
   PAYMENT_AMOUNT: 500,
-  STORAGE_KEY: "boundaryXIRegistration"
+  SESSION_KEY: "boundaryXIProfileV4",
+  LOCAL_KEY: "boundaryXIProfileV4Backup",
+  EXPIRES_MS: 12 * 60 * 60 * 1000
 };
 
-function readRegistration() {
-  try { return JSON.parse(sessionStorage.getItem(CONFIG.STORAGE_KEY) || "null"); }
-  catch { return null; }
+function setStoredProfile(data) {
+  const payload = { ...data, savedAt: Date.now() };
+  const json = JSON.stringify(payload);
+  let stored = false;
+  try { sessionStorage.setItem(CONFIG.SESSION_KEY, json); stored = true; } catch {}
+  try { localStorage.setItem(CONFIG.LOCAL_KEY, json); stored = true; } catch {}
+  return stored;
 }
-function saveRegistration(data) {
-  sessionStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
+
+function getStoredProfile() {
+  const keys = [[sessionStorage, CONFIG.SESSION_KEY], [localStorage, CONFIG.LOCAL_KEY]];
+  for (const [storage, key] of keys) {
+    try {
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== "object" || !data.playerName) continue;
+      if (data.savedAt && Date.now() - data.savedAt > CONFIG.EXPIRES_MS) continue;
+      return data;
+    } catch {}
+  }
+  return null;
 }
-function showError(id, message) {
-  const element = document.getElementById(id);
-  if (element) element.textContent = message;
+
+function showFormMessage(id, message, kind = "error") {
+  const node = document.getElementById(id);
+  if (!node) return;
+  node.textContent = message;
+  node.className = "form-message visible " + kind;
 }
 
 const page = document.body.dataset.page;
 
 if (page === "register") {
   const form = document.getElementById("registrationForm");
-  const existing = readRegistration();
-  if (existing) {
-    Object.entries(existing).forEach(([key, value]) => {
-      const field = form.elements.namedItem(key);
+  const saved = getStoredProfile();
+  if (saved) {
+    for (const [name, value] of Object.entries(saved)) {
+      const field = form.elements.namedItem(name);
       if (field && typeof value === "string") field.value = value;
-    });
+    }
   }
+
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const data = Object.fromEntries(new FormData(form).entries());
-    saveRegistration(data);
-    window.location.assign("payment.html");
+    const profile = Object.fromEntries(new FormData(form).entries());
+    if (!setStoredProfile(profile)) {
+      showFormMessage("formError", "Your browser blocked local storage. Please allow site data for this website and try again.");
+      return;
+    }
+    // Resolve the next page from the current GitHub Pages path, not a root URL.
+    window.location.assign(new URL("./payment.html", window.location.href).toString());
   });
 }
 
 if (page === "payment") {
-  const player = readRegistration();
-  if (!player) {
-    window.location.replace("register.html");
+  const profile = getStoredProfile();
+  const missing = document.getElementById("missingProfile");
+  const form = document.getElementById("paymentForm");
+  const submit = document.getElementById("submitBtn");
+
+  if (!profile) {
+    // Important: don't bounce straight back to register. Keep the payment page
+    // visible and tell the player how to recover their details.
+    missing.hidden = false;
+    form.querySelectorAll("input,button").forEach(control => { control.disabled = true; });
   } else {
-    document.getElementById("summaryName").textContent = player.playerName || "Player";
-    document.getElementById("summaryRole").textContent = player.role || "Player";
-    document.getElementById("summaryPhone").textContent = player.phone || "—";
+    document.getElementById("summaryName").textContent = profile.playerName || "Player";
+    document.getElementById("summaryRole").textContent = profile.role || "Player";
+    document.getElementById("summaryPhone").textContent = profile.phone || "—";
   }
 
-  const copyButton = document.getElementById("copyUpi");
-  copyButton.addEventListener("click", async () => {
+  document.getElementById("copyUpi").addEventListener("click", async () => {
+    const button = document.getElementById("copyUpi");
     try {
       await navigator.clipboard.writeText(CONFIG.UPI_ID);
-      copyButton.textContent = "COPIED";
+      button.textContent = "COPIED";
     } catch {
-      copyButton.textContent = CONFIG.UPI_ID;
+      button.textContent = CONFIG.UPI_ID;
     }
   });
 
-  const form = document.getElementById("paymentForm");
-  const submitButton = document.getElementById("submitBtn");
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!form.reportValidity() || !player) return;
+    if (!profile || !form.reportValidity()) return;
     const transactionId = String(new FormData(form).get("transactionId") || "").trim();
     if (!transactionId) {
-      showError("paymentError", "Please enter your UPI transaction reference.");
+      showFormMessage("paymentError", "Please enter your UPI transaction reference.");
       return;
     }
 
     const submission = {
-      ...player,
+      ...profile,
       transactionId,
       paymentAmount: CONFIG.PAYMENT_AMOUNT,
       paymentStatus: "Unverified",
@@ -78,36 +108,36 @@ if (page === "payment") {
       refundStatus: "Pending"
     };
 
-    submitButton.disabled = true;
-    submitButton.textContent = "Submitting…";
-    showError("paymentError", "");
+    submit.disabled = true;
+    submit.textContent = "Submitting...";
+    showFormMessage("paymentError", "", "success");
 
     try {
-      // Apps Script currently receives the POST in no-cors mode, so the browser
-      // cannot read its response. Never label this as a verified or paid status.
+      // The Apps Script endpoint is called using no-cors: this confirms only that
+      // the request was issued, not that Sheets stored it or that payment is real.
       await fetch(CONFIG.APPS_SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(submission)
       });
-      saveRegistration({ ...submission, submittedAt: new Date().toISOString() });
-      window.location.assign("thank-you.html");
-    } catch (error) {
-      showError("paymentError", "We could not send your registration. Check your connection and try again.");
-      submitButton.disabled = false;
-      submitButton.innerHTML = "Submit registration <b>→</b>";
+      setStoredProfile({ ...submission, submittedAt: Date.now() });
+      window.location.assign(new URL("./thank-you.html", window.location.href).toString());
+    } catch {
+      showFormMessage("paymentError", "We couldn't send your registration request. Check your connection and try again.");
+      submit.disabled = false;
+      submit.innerHTML = "Submit player registration <b>→</b>";
     }
   });
 }
 
 if (page === "thanks") {
-  const receipt = readRegistration();
-  if (receipt) {
-    document.getElementById("receiptName").textContent = receipt.playerName || "Player";
+  const receipt = getStoredProfile();
+  if (receipt && receipt.playerName) {
+    document.getElementById("receiptName").textContent = receipt.playerName;
     document.getElementById("receiptUtr").textContent = receipt.transactionId || "—";
     document.getElementById("receiptRole").textContent = receipt.role || "—";
   } else {
-    document.getElementById("receiptNote").textContent = "No registration details were found in this browser session. Please contact the organizers if you already submitted a form.";
+    showFormMessage("receiptNote", "Receipt details are unavailable in this browser. Please contact the organizers if you already submitted.");
   }
 }
