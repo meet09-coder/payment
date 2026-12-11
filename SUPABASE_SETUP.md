@@ -38,7 +38,17 @@ The script creates:
 
 Public visitors can insert the player-provided fields only. They cannot read registrations or set payment, auction, or refund statuses. Only an allow-listed admin can read records and update those statuses.
 
-## Step 4 — Create your first admin login
+## Step 4 — Allow secure public registration submissions
+
+Because the public website must not be allowed to read the registrations table, create a small database function that inserts one player record and returns only its registration code.
+
+1. In SQL Editor, open a new query.
+2. Copy and run the complete contents of **supabase/public_registration_rpc.sql**.
+3. Confirm it completes successfully.
+
+This function replaces direct anonymous table insertion with a narrowly scoped RPC. It does not allow public users to read registrations or set payment, auction or refund statuses.
+
+## Step 5 — Create your first admin login
 
 1. In Supabase, open **Authentication → Users**.
 2. Add a user for the organizer email address. Set a strong password and confirm the email if the dashboard offers that option.
@@ -55,7 +65,7 @@ Public visitors can insert the player-provided fields only. They cannot read reg
 5. The query should insert one row. If it inserts zero rows, check that the Auth user exists and the email matches.
 6. Keep this admin email and password private. Do not create admin accounts for players.
 
-## Step 5 — Open the admin panel
+## Step 6 — Open the admin panel
 
 After GitHub Pages has deployed the commit, open:
 
@@ -63,7 +73,7 @@ https://meet09-coder.github.io/payment/admin.html
 
 Sign in with the admin email and password created above. New registrations submitted through the player website will appear in the dashboard. Existing Google Sheet rows are not imported automatically.
 
-## Step 6 — Understand the payment statuses
+## Step 7 — Understand the payment statuses
 
 - **Submitted** means the player entered a UPI transaction reference. It is not proof that money arrived.
 - **Verified** should be selected only after the organizer matches the reference to the bank credit.
@@ -76,6 +86,9 @@ Sign in with the admin email and password created above. New registrations submi
 The player form now inserts directly into Supabase at the final submit step. Supabase generates a registration code and sets the initial payment status to `submitted`. The admin can mark the payment verified only after matching the UPI reference to an actual bank credit. Existing Google Sheets rows still need a separate import if you want them in the dashboard.
 
 
-## Step 7 — Player submission flow
+## Step 8 — Player submission flow
 
 The player enters profile details on `register.html`, pays using UPI, and submits the UTR on `payment.html`. The final step inserts the player-provided fields into `public.registrations`. The database supplies the registration code and initial status values. A duplicate transaction reference is rejected by a unique database index. A submitted UTR is not payment proof; verify bank credit manually before changing the status to `verified`.
+
+
+For existing projects, run `supabase/public_registration_rpc.sql` after the original schema. New projects can run the updated full `supabase/schema.sql` once.

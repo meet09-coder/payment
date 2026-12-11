@@ -126,21 +126,18 @@ if (page === "payment") {
     try {
       // The database supplies the registration code and initial statuses.
       // A player-submitted UTR is only a reference, never proof of payment.
-      const { data, error } = await supabase
-        .from("registrations")
-        .insert({
-          player_name: String(profile.playerName || "").trim(),
-          phone: String(profile.phone || "").trim(),
-          email: String(profile.email || "").trim() || null,
-          city: String(profile.city || "").trim(),
-          age: Number(profile.age),
-          cricket_role: profile.role,
-          batting_style: profile.battingStyle,
-          bowling_style: profile.bowlingStyle,
-          transaction_reference: transactionId
-        })
-        .select("registration_code")
-        .single();
+      const { data: registrationCode, error } = await supabase
+        .rpc("submit_public_registration", {
+          p_player_name: String(profile.playerName || "").trim(),
+          p_phone: String(profile.phone || "").trim(),
+          p_email: String(profile.email || "").trim() || null,
+          p_city: String(profile.city || "").trim(),
+          p_age: Number(profile.age),
+          p_cricket_role: profile.role,
+          p_batting_style: profile.battingStyle,
+          p_bowling_style: profile.bowlingStyle,
+          p_transaction_reference: transactionId
+        });
 
       if (error) {
         if (error.code === "23505") {
@@ -149,7 +146,6 @@ if (page === "payment") {
         throw new Error(error.message || "The database could not save your registration.");
       }
 
-      const registrationCode = data?.registration_code || "";
       setStoredProfile({
         ...profile,
         transactionId,
