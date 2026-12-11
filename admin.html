@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103b2e">
+  <title>Organizer Admin — Boundary XI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">B<span>XI</span></span>
+        <span class="brand-type">BOUNDARY XI<small>ORGANIZER CONSOLE</small></span>
+      </a>
+      <a class="header-button header-outline" href="index.html">← Player website</a>
+    </header>
+
+    <section id="setupNotice" class="admin-notice" hidden>
+      <strong>One setup step remains</strong>
+      <p>Supabase is not connected yet. Follow SUPABASE_SETUP.md in the GitHub repository, then add your project URL and publishable key to supabase-config.js.</p>
+    </section>
+
+    <section id="loginPanel" class="admin-login" hidden>
+      <div class="admin-kicker">BOUNDARY XI / 2026</div>
+      <h1>ORGANIZER<br><em>LOGIN.</em></h1>
+      <p>Sign in with the organizer account that has been added to the Supabase admin list.</p>
+      <form id="loginForm">
+        <label>Email address<input name="email" type="email" required autocomplete="username" placeholder="organizer@example.com"></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password" placeholder="Your password"></label>
+        <button class="button button-green" type="submit" id="loginButton">Sign in <b>→</b></button>
+      </form>
+      <p id="loginMessage" class="admin-message" role="alert"></p>
+      <small class="admin-security-note">Protected by Supabase Auth and database Row Level Security.</small>
+    </section>
+
+    <section id="dashboardPanel" hidden>
+      <div class="admin-title-row">
+        <div>
+          <div class="admin-kicker">BOUNDARY XI / ORGANIZER CONSOLE</div>
+          <h1>PLAYER <em>OVERVIEW.</em></h1>
+          <p id="adminIdentity" class="admin-subtitle">Signed in</p>
+        </div>
+        <div class="admin-actions">
+          <button class="button button-green" id="refreshButton" type="button">Refresh</button>
+          <button class="button button-plain" id="exportButton" type="button">Export CSV</button>
+          <button class="button button-plain" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <div class="admin-stats">
+        <article><small>TOTAL REGISTRATIONS</small><strong id="totalCount">0</strong></article>
+        <article><small>PAYMENT REFERENCES SUBMITTED</small><strong id="submittedCount">0</strong></article>
+        <article><small>PAYMENTS VERIFIED</small><strong id="verifiedCount">0</strong></article>
+        <article><small>REFUNDS TO PROCESS</small><strong id="refundCount">0</strong></article>
+        <article><small>PLAYERS SELECTED</small><strong id="selectedCount">0</strong></article>
+      </div>
+
+      <section class="admin-table-card">
+        <div class="admin-table-heading">
+          <div><small>REGISTRATION DATABASE</small><h2>PLAYER MANAGEMENT</h2></div>
+          <span id="recordCount" class="record-count">0 records</span>
+        </div>
+        <div class="admin-filters">
+          <label class="search-label">Search players<input id="searchInput" type="search" placeholder="Name, phone, UTR or registration ID"></label>
+          <label>Payment status
+            <select id="paymentFilter">
+              <option value="">All payments</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="refunded">Refunded</option>
+            </select>
+          </label>
+          <label>Auction status
+            <select id="auctionFilter">
+              <option value="">All players</option><option value="pending">Pending</option><option value="selected">Selected</option><option value="not_selected">Not selected</option>
+            </select>
+          </label>
+        </div>
+        <p id="dashboardMessage" class="admin-message" role="status"></p>
+        <div class="table-scroll">
+          <table class="registrations-table">
+            <thead><tr>
+              <th>PLAYER</th><th>CONTACT</th><th>PAYMENT REF.</th><th>FEE</th>
+              <th>PAYMENT</th><th>AUCTION</th><th>REFUND</th><th>ACTION</th>
+            </tr></thead>
+            <tbody id="registrationsBody">
+              <tr><td colspan="8" class="empty-cell">Sign in to load registrations.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="admin-footnote">A submitted UPI reference is not proof of payment. Verify the matching bank credit before selecting Verified. If a verified player is marked Not selected, the refund status is set to Pending for the organizer to process.</p>
+      </section>
+    </section>
+
+    <footer class="admin-footer"><span>BOUNDARY XI · PRIVATE ORGANIZER AREA</span><span>PLAYER DRAFT 2026</span></footer>
+  </main>
+  <script type="module" src="admin.js?v=1"></script>
+</body>
+</html>
