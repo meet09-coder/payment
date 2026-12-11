@@ -1,5 +1,6 @@
+import { supabase, isSupabaseConfigured } from "./supabase-config.js";
+
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby98XB7BNGp1LVPs4d7Zd419gCOF_ZZq2t0gFrVO1TBo1186j-e-FzmbUJPuWed2FQJbg/exec",
   UPI_ID: "rajgormeet751@okicici",
   PAYMENT_AMOUNT: 500,
   SESSION_KEY: "boundaryXIProfileV4",
@@ -11,14 +12,25 @@ function setStoredProfile(data) {
   const payload = { ...data, savedAt: Date.now() };
   const json = JSON.stringify(payload);
   let stored = false;
-  try { sessionStorage.setItem(CONFIG.SESSION_KEY, json); stored = true; } catch {}
-  try { localStorage.setItem(CONFIG.LOCAL_KEY, json); stored = true; } catch {}
+
+  try {
+    window.sessionStorage.setItem(CONFIG.SESSION_KEY, json);
+    stored = true;
+  } catch {}
+  try {
+    window.localStorage.setItem(CONFIG.LOCAL_KEY, json);
+    stored = true;
+  } catch {}
+
   return stored;
 }
 
 function getStoredProfile() {
-  const keys = [[sessionStorage, CONFIG.SESSION_KEY], [localStorage, CONFIG.LOCAL_KEY]];
-  for (const [storage, key] of keys) {
+  const stores = [];
+  try { stores.push([window.sessionStorage, CONFIG.SESSION_KEY]); } catch {}
+  try { stores.push([window.localStorage, CONFIG.LOCAL_KEY]); } catch {}
+
+  for (const [storage, key] of stores) {
     try {
       const raw = storage.getItem(key);
       if (!raw) continue;
@@ -43,6 +55,7 @@ const page = document.body.dataset.page;
 if (page === "register") {
   const form = document.getElementById("registrationForm");
   const saved = getStoredProfile();
+
   if (saved) {
     for (const [name, value] of Object.entries(saved)) {
       const field = form.elements.namedItem(name);
@@ -53,12 +66,14 @@ if (page === "register") {
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
+
     const profile = Object.fromEntries(new FormData(form).entries());
     if (!setStoredProfile(profile)) {
       showFormMessage("formError", "Your browser blocked local storage. Please allow site data for this website and try again.");
       return;
     }
-    // Resolve the next page from the current GitHub Pages path, not a root URL.
+
+    // Keep navigation relative to the GitHub Pages project path.
     window.location.assign(new URL("./payment.html", window.location.href).toString());
   });
 }
@@ -70,8 +85,7 @@ if (page === "payment") {
   const submit = document.getElementById("submitBtn");
 
   if (!profile) {
-    // Important: don't bounce straight back to register. Keep the payment page
-    // visible and tell the player how to recover their details.
+    // Do not silently bounce the visitor back to registration.
     missing.hidden = false;
     form.querySelectorAll("input,button").forEach(control => { control.disabled = true; });
   } else {
@@ -93,38 +107,68 @@ if (page === "payment") {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!profile || !form.reportValidity()) return;
-    const transactionId = String(new FormData(form).get("transactionId") || "").trim();
-    if (!transactionId) {
-      showFormMessage("paymentError", "Please enter your UPI transaction reference.");
+
+    if (!isSupabaseConfigured || !supabase) {
+      showFormMessage("paymentError", "The registration database is not configured yet. Please contact the organisers before submitting.");
       return;
     }
 
-    const submission = {
-      ...profile,
-      transactionId,
-      paymentAmount: CONFIG.PAYMENT_AMOUNT,
-      paymentStatus: "Unverified",
-      auctionStatus: "Pending",
-      refundStatus: "Pending"
-    };
+    const transactionId = String(new FormData(form).get("transactionId") || "").trim();
+    if (transactionId.length < 6) {
+      showFormMessage("paymentError", "Please enter the complete UPI transaction reference (at least 6 characters).");
+      return;
+    }
 
     submit.disabled = true;
     submit.textContent = "Submitting...";
-    showFormMessage("paymentError", "", "success");
+    showFormMessage("paymentError", "Saving your registration securely...", "success");
 
     try {
-      // The Apps Script endpoint is called using no-cors: this confirms only that
-      // the request was issued, not that Sheets stored it or that payment is real.
-      await fetch(CONFIG.APPS_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(submission)
+      // The database supplies the registration code and initial statuses.
+      // A player-submitted UTR is only a reference, never proof of payment.
+      const { data, error } = await supabase
+        .from("registrations")
+        .insert({
+          player_name: String(profile.playerName || "").trim(),
+          phone: String(profile.phone || "").trim(),
+          email: String(profile.email || "").trim() || null,
+          city: String(profile.city || "").trim(),
+          age: Number(profile.age),
+          cricket_role: profile.role,
+          batting_style: profile.battingStyle,
+          bowling_style: profile.bowlingStyle,
+          transaction_reference: transactionId
+        })
+        .select("registration_code")
+        .single();
+
+      if (error) {
+        if (error.code === "23505") {
+          throw new Error("This UPI transaction reference has already been submitted. Check the reference or contact the organisers.");
+        }
+        throw new Error(error.message || "The database could not save your registration.");
+      }
+
+      const registrationCode = data?.registration_code || "";
+      setStoredProfile({
+        ...profile,
+        transactionId,
+        registrationCode,
+        paymentAmount: CONFIG.PAYMENT_AMOUNT,
+        paymentStatus: "submitted",
+        submittedAt: Date.now()
       });
-      setStoredProfile({ ...submission, submittedAt: Date.now() });
-      window.location.assign(new URL("./thank-you.html", window.location.href).toString());
-    } catch {
-      showFormMessage("paymentError", "We couldn't send your registration request. Check your connection and try again.");
+
+      const next = new URL("./thank-you.html", window.location.href);
+      if (registrationCode) next.searchParams.set("registration", registrationCode);
+      window.location.assign(next.toString());
+    } catch (error) {
+      showFormMessage(
+        "paymentError",
+        error instanceof Error
+          ? error.message
+          : "We couldn't save your registration. Check your connection and try again."
+      );
       submit.disabled = false;
       submit.innerHTML = "Submit player registration <b>→</b>";
     }
@@ -133,11 +177,19 @@ if (page === "payment") {
 
 if (page === "thanks") {
   const receipt = getStoredProfile();
+  const params = new URLSearchParams(window.location.search);
+  const registrationCode = params.get("registration") || receipt?.registrationCode || "";
+
   if (receipt && receipt.playerName) {
     document.getElementById("receiptName").textContent = receipt.playerName;
     document.getElementById("receiptUtr").textContent = receipt.transactionId || "—";
     document.getElementById("receiptRole").textContent = receipt.role || "—";
   } else {
-    showFormMessage("receiptNote", "Receipt details are unavailable in this browser. Please contact the organizers if you already submitted.");
+    showFormMessage("receiptNote", "Receipt details are unavailable in this browser. Please contact the organisers if you already submitted.");
+  }
+
+  const registrationNode = document.getElementById("receiptRegistrationCode");
+  if (registrationNode && registrationCode) {
+    registrationNode.textContent = registrationCode;
   }
 }

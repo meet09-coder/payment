@@ -36,7 +36,7 @@
   </div>
   <form id="paymentForm" class="form-card payment-form">
     <div class="form-section-title"><div><i>03</i><h2>SUBMIT PAYMENT REFERENCE</h2></div><small>REQUIRED</small></div>
-    <label class="full-label">UPI transaction ID / UTR *<input name="transactionId" required maxlength="80" autocomplete="off" placeholder="Enter the reference from your UPI app"><small>Use the reference shown in the successful payment details.</small></label>
+    <label class="full-label">UPI transaction ID / UTR *<input name="transactionId" required minlength="6" maxlength="80" autocomplete="off" placeholder="Enter the reference from your UPI app"><small>Use the reference shown in the successful payment details.</small></label>
     <label class="consent"><input name="consent" type="checkbox" required><span>I confirm that I have paid ₹500 and the transaction details are accurate. I understand that payment and registration remain subject to organizer verification.</span></label>
     <p id="paymentError" class="form-message" role="alert"></p>
     <button class="button button-green submit-button" type="submit" id="submitBtn">Submit player registration <b>→</b></button>
@@ -44,6 +44,6 @@
   <a class="back-link" href="register.html">← Back to player profile</a>
   <footer class="site-footer"><span>BOUNDARY XI · PLAYER DRAFT 2026</span><span>PLAY FAIR. PLAY BOLD.</span><small>STEP 02 / PAYMENT</small></footer>
 </main>
-<script src="script.js?v=6"></script>
+<script type="module" src="script.js?v=7"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Boundary XI — Supabase setup (admin panel)
 
-This repository remains a static GitHub Pages site. Supabase provides the database and admin authentication. The SQL and admin dashboard are prepared, but **the public player form is not connected to Supabase yet**. It continues using the existing Google Apps Script until that integration is completed and tested.
+This repository remains a static GitHub Pages site. Supabase provides the database and admin authentication. The player profile and payment-reference flow now submits new registrations directly to Supabase. The existing Google Apps Script deployment and Google Sheet remain available for historical records, but new submissions are saved in Supabase.
 
 ## Step 1 — Create the Supabase project
 
@@ -61,7 +61,7 @@ After GitHub Pages has deployed the commit, open:
 
 https://meet09-coder.github.io/payment/admin.html
 
-Sign in with the admin email and password created above. The dashboard will show registrations after the player form has been migrated to Supabase.
+Sign in with the admin email and password created above. New registrations submitted through the player website will appear in the dashboard. Existing Google Sheet rows are not imported automatically.
 
 ## Step 6 — Understand the payment statuses
 
@@ -73,4 +73,9 @@ Sign in with the admin email and password created above. The dashboard will show
 
 ## What happens next
 
-Once your Supabase project is created and **supabase-config.js** contains the Project URL and publishable key, we can connect **payment.html** to Supabase, migrate the current Apps Script submission, and test the full player-to-admin workflow. Existing Google Sheets rows will need a separate import; this setup does not silently move them.
+The player form now inserts directly into Supabase at the final submit step. Supabase generates a registration code and sets the initial payment status to `submitted`. The admin can mark the payment verified only after matching the UPI reference to an actual bank credit. Existing Google Sheets rows still need a separate import if you want them in the dashboard.
+
+
+## Step 7 — Player submission flow
+
+The player enters profile details on `register.html`, pays using UPI, and submits the UTR on `payment.html`. The final step inserts the player-provided fields into `public.registrations`. The database supplies the registration code and initial status values. A duplicate transaction reference is rejected by a unique database index. A submitted UTR is not payment proof; verify bank credit manually before changing the status to `verified`.
