@@ -4,8 +4,8 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-export const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-export const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+export const SUPABASE_URL = "https://noquepvdolemrdwznexs.supabase.co";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2Vr9hhxEDI_k0w0wBGbhRg_5FIwSGfg";
 
 export const isSupabaseConfigured =
   SUPABASE_URL.startsWith("https://") &&
